@@ -3,7 +3,7 @@
   "short_name": "英単語練習帳",
   "description": "読む・書く・聞くをくり返し練習できる英単語学習アプリ",
   "lang": "ja",
-  "id": "./",
+  "id": "/english_word_practice_app/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

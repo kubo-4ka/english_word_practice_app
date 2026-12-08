@@ -1,4 +1,7 @@
-const CACHE_NAME = "english-word-practice-v036";
+// Cache Storage is shared by every app on the same origin (*.github.io),
+// so only touch caches whose name starts with this prefix.
+const CACHE_PREFIX = "english-word-practice-";
+const CACHE_NAME = `${CACHE_PREFIX}v036`;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -22,7 +25,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -44,11 +47,12 @@ self.addEventListener("fetch", (event) => {
       }
       return response;
     } catch (_) {
-      const cached = await caches.match(request, { ignoreSearch:true });
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request, { ignoreSearch:true });
       if (cached) return cached;
 
       if (request.mode === "navigate") {
-        const fallback = await caches.match("./index.html");
+        const fallback = await cache.match("./index.html");
         if (fallback) return fallback;
       }
       return Response.error();
